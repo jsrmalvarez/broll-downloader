@@ -1,0 +1,1 @@
+"""REST / HTTP inbound adapter."""

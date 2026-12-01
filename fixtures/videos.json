@@ -1,0 +1,68 @@
+[
+  {
+    "id": "vz-loop-cassette-01",
+    "title": "Loop Cassette Tape Spinning",
+    "page_url": "https://www.vecteezy.com/video/loop-cassette-tape-spinning",
+    "thumbnail_url": "/fixtures/thumbnails/cassette_01.svg",
+    "resolution_height": 1080,
+    "duration_seconds": 12.5,
+    "platform": "vecteezy",
+    "aspect_ratio": "16:9",
+    "keywords": ["loop", "cassette", "tape", "spinning"]
+  },
+  {
+    "id": "vz-loop-cassette-02",
+    "title": "Vintage Cassette Close-up Loop",
+    "page_url": "https://www.vecteezy.com/video/vintage-cassette-close-up-loop",
+    "thumbnail_url": "/fixtures/thumbnails/cassette_02.svg",
+    "resolution_height": 2160,
+    "duration_seconds": 8.0,
+    "platform": "vecteezy",
+    "aspect_ratio": "16:9",
+    "keywords": ["loop", "cassette", "vintage", "close-up"]
+  },
+  {
+    "id": "vz-loop-cassette-03",
+    "title": "Audio Cassette Reels Loop",
+    "page_url": "https://www.vecteezy.com/video/audio-cassette-reels-loop",
+    "thumbnail_url": "/fixtures/thumbnails/cassette_03.svg",
+    "resolution_height": 720,
+    "duration_seconds": 15.0,
+    "platform": "vecteezy",
+    "aspect_ratio": "16:9",
+    "keywords": ["loop", "cassette", "audio", "reels"]
+  },
+  {
+    "id": "vz-city-traffic-01",
+    "title": "City Traffic Timelapse",
+    "page_url": "https://www.vecteezy.com/video/city-traffic-timelapse",
+    "thumbnail_url": "/fixtures/thumbnails/traffic_01.svg",
+    "resolution_height": 1080,
+    "duration_seconds": 20.0,
+    "platform": "vecteezy",
+    "aspect_ratio": "16:9",
+    "keywords": ["city", "traffic", "timelapse"]
+  },
+  {
+    "id": "vz-ocean-waves-01",
+    "title": "Ocean Waves Slow Motion",
+    "page_url": "https://www.vecteezy.com/video/ocean-waves-slow-motion",
+    "thumbnail_url": "/fixtures/thumbnails/ocean_01.svg",
+    "resolution_height": 1440,
+    "duration_seconds": 18.0,
+    "platform": "vecteezy",
+    "aspect_ratio": "16:9",
+    "keywords": ["ocean", "waves", "water"]
+  },
+  {
+    "id": "vz-sd-only-01",
+    "title": "Low Res Cassette Preview",
+    "page_url": "https://www.vecteezy.com/video/low-res-cassette-preview",
+    "thumbnail_url": "/fixtures/thumbnails/cassette_sd.svg",
+    "resolution_height": 480,
+    "duration_seconds": 6.0,
+    "platform": "vecteezy",
+    "aspect_ratio": "4:3",
+    "keywords": ["loop", "cassette", "preview", "sd"]
+  }
+]

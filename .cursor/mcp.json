@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "broll-downloader": {
+      "command": "${workspaceFolder}/.venv/bin/broll-mcp",
+      "args": []
+    }
+  }
+}

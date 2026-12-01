@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+  <rect width="320" height="180" fill="#0a4d68"/>
+  <path d="M0 90 Q80 60 160 90 T320 90 V180 H0 Z" fill="#088395"/>
+  <path d="M0 120 Q80 100 160 120 T320 120 V180 H0 Z" fill="#05bfdb"/>
+  <text x="160" y="40" text-anchor="middle" fill="#eee" font-size="12" font-family="sans-serif">Ocean</text>
+</svg>

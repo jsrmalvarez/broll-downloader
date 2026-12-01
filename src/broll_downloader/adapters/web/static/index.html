@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>B-roll</title>
+  <link rel="stylesheet" href="/static/style.css?v=7" />
+</head>
+<body>
+  <header>
+    <h1>B-roll</h1>
+    <span id="mode-badge" class="badge">mock</span>
+  </header>
+
+  <section class="settings" id="settings">
+    <label class="folder-label">Folder
+      <div class="folder-field">
+        <input id="download-folder" type="text" />
+        <button id="open-folder" type="button" class="secondary">Open</button>
+      </div>
+    </label>
+    <div class="settings-inline">
+      <label>Min res
+        <select id="min-resolution">
+          <option value="480p">480p</option>
+          <option value="720p">720p</option>
+          <option value="1080p" selected>1080p</option>
+          <option value="1440p">1440p</option>
+          <option value="2160p">2160p</option>
+        </select>
+      </label>
+      <label>Pause (s)
+        <input id="pause-seconds" type="number" min="0" step="1" inputmode="numeric" />
+      </label>
+    </div>
+  </section>
+
+  <section class="search">
+    <div class="search-field">
+      <input id="query" type="search" placeholder="Search" value="loop cassette" autocomplete="off" />
+      <div id="search-history" class="search-history" hidden></div>
+    </div>
+    <button id="search-btn" type="button">Search</button>
+  </section>
+
+  <section id="status" class="status" hidden></section>
+
+  <section id="marked-panel" class="marked-panel" hidden>
+    <div class="marked-header">
+      <h2 id="marked-heading">0 marked</h2>
+      <button id="download-btn" type="button">Download marked</button>
+    </div>
+    <div id="marked-grid" class="grid"></div>
+  </section>
+
+  <hr id="results-divider" class="section-divider" hidden />
+
+  <section id="results" class="grid"></section>
+
+  <footer class="page-footer">
+    <button id="unmark-all" type="button" class="secondary">Unmark all</button>
+  </footer>
+
+  <script src="/static/app.js?v=7"></script>
+</body>
+</html>
