@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Sequence
 
 from broll_downloader.domain.models import SearchQuery, Video
+from broll_downloader.ports.search import SearchProgress
 
 DEFAULT_FIXTURES = (
     Path(__file__).resolve().parents[3] / "fixtures" / "videos.json"
@@ -24,9 +25,19 @@ class MockVecteezySearch:
         with self._fixtures_path.open(encoding="utf-8") as fh:
             return json.load(fh)
 
-    def search(self, query: SearchQuery) -> Sequence[Video]:
+    def search(
+        self,
+        query: SearchQuery,
+        on_progress: SearchProgress | None = None,
+    ) -> Sequence[Video]:
+        def emit(event: dict) -> None:
+            if on_progress is not None:
+                on_progress(event)
+
+        emit({"event": "fetching_listing", "source": "fixtures"})
         tokens = set(query.text.strip().lower().split())
         if not tokens:
+            emit({"event": "listed", "count": 0})
             return []
 
         matched: list[Video] = []
@@ -36,6 +47,7 @@ class MockVecteezySearch:
             haystack = keywords | title_tokens
             if tokens & haystack:
                 matched.append(self._to_video(entry))
+        emit({"event": "listed", "count": len(matched)})
         return matched
 
     @staticmethod

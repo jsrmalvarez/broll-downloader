@@ -52,12 +52,19 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function applyMode(settings) {
+  const mode = settings.mock_mode ? "mock" : "live";
+  $("mode-select").value = mode;
+  $("mode-badge").textContent = mode;
+  return mode;
+}
+
 async function loadSettings() {
   const s = await api("/settings");
   $("download-folder").value = s.download_folder;
   $("min-resolution").value = s.min_resolution;
   $("pause-seconds").value = s.pause_between_downloads_seconds;
-  $("mode-badge").textContent = s.mock_mode ? "mock" : "live";
+  applyMode(s);
   return s;
 }
 
@@ -68,6 +75,7 @@ async function persistSettings() {
       download_folder: $("download-folder").value,
       min_resolution: $("min-resolution").value,
       pause_between_downloads_seconds: Number($("pause-seconds").value),
+      mock_mode: $("mode-select").value === "mock",
     }),
   });
 }
@@ -240,13 +248,81 @@ async function doSearch() {
   if (!query) return;
   hideSearchHistory();
   rememberSearch(query);
-  showStatus("Searching…");
-  const videos = await api("/search", {
-    method: "POST",
-    body: JSON.stringify({ query }),
-  });
-  renderResults(videos);
-  renderMarked();
+
+  const btn = $("search-btn");
+  btn.disabled = true;
+  clearTrace();
+  appendTrace("Search started…");
+
+  try {
+    const res = await fetch("/api/search/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+    });
+    if (!res.ok) {
+      const detail = await res.json().catch(() => ({}));
+      throw new Error(detail.detail || res.statusText);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let enrichLine = null;
+    let videos = [];
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split("\n");
+      buffer = parts.pop() || "";
+
+      for (const raw of parts) {
+        if (!raw.trim()) continue;
+        const ev = JSON.parse(raw);
+
+        if (ev.event === "start") {
+          appendTrace(`Mode ${ev.mode} · min ${ev.min_resolution}`);
+          appendTrace(`Query “${ev.query}”`);
+        } else if (ev.event === "fetching_listing") {
+          appendTrace(ev.url ? `GET ${ev.url}` : `Listing (${ev.source || "remote"})`);
+        } else if (ev.event === "listed") {
+          appendTrace(`Listed ${ev.count} free candidates`);
+        } else if (ev.event === "enriching_start") {
+          enrichLine = appendTrace(`Checking resolutions 0/${ev.total}`);
+        } else if (ev.event === "enriching") {
+          const label = ev.ok
+            ? `${ev.done}/${ev.total}: ${ev.title} → ${ev.resolution_height}p`
+            : `${ev.done}/${ev.total}: ${ev.title} failed`;
+          if (enrichLine) {
+            setTraceLine(enrichLine, label, ev.ok ? "" : "err");
+          } else {
+            enrichLine = appendTrace(label, ev.ok ? "" : "err");
+          }
+        } else if (ev.event === "enriched") {
+          appendTrace(`Resolved ${ev.count}/${ev.total}`);
+        } else if (ev.event === "filtering") {
+          appendTrace(
+            `Filter ≥ ${ev.min_resolution} from ${ev.candidates} candidates`
+          );
+        } else if (ev.event === "done") {
+          appendTrace(`Keep ${ev.count}`);
+        } else if (ev.event === "result") {
+          videos = ev.videos || [];
+          appendTrace(`Done · ${videos.length} shown`);
+        } else if (ev.event === "error") {
+          appendTrace(ev.message || "Search failed", "err");
+          throw new Error(ev.message || "Search failed");
+        }
+      }
+    }
+
+    renderResults(videos);
+    renderMarked();
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function waitWithCountdown(seconds) {
@@ -344,6 +420,14 @@ $("open-folder").onclick = () => openFolder().catch((e) => showStatus(String(e))
 $("search-btn").onclick = () => doSearch().catch((e) => showStatus(String(e)));
 $("download-btn").onclick = () => doDownload().catch((e) => showStatus(String(e)));
 $("unmark-all").onclick = () => unmarkAll().catch((e) => showStatus(String(e)));
+$("mode-select").onchange = () => {
+  persistSettings()
+    .then((s) => {
+      applyMode(s);
+      showStatus(s.mock_mode ? "Mock mode" : "Live mode (Vecteezy network)");
+    })
+    .catch((e) => showStatus(String(e)));
+};
 
 const queryInput = $("query");
 queryInput.addEventListener("keydown", (e) => {

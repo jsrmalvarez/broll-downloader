@@ -2,7 +2,7 @@
 
 Hexagonal (ports & adapters) Python app for searching stock b-roll, previewing, marking, and downloading — starting with **Vecteezy** behind a platform port.
 
-**This phase runs in mock/offline mode by default.** No live Vecteezy HTTP calls or real video downloads.
+**Default mode is mock/offline.** Switch the GUI **Mode** control to **live** to hit Vecteezy over the network (free videos only, isolated session per download).
 
 ## Stack
 
@@ -107,13 +107,12 @@ All tests are offline (fixtures + mocks).
 
 ## Mocked vs next phase
 
-| Concern | Now | Next |
-|---------|-----|------|
-| Vecteezy search | `MockVecteezySearch` (fixtures) | Real scraper/API adapter via `VideoSearchPort` |
-| Downloads | `MockDownloader` (`.mp4.mock` files) | Real isolated-session downloader via `VideoDownloader` |
-| Media info / frames | `MockMediaAnalyzer` | ffprobe / ffmpeg adapter |
-| Live stubs | `StubVecteezySearch`, `StubDownloader` raise `NotImplementedError` | Replace with real adapters |
-| Settings | JSON file under `data/` | Same |
+| Concern | Mock | Live |
+|---------|------|------|
+| Vecteezy search | `MockVecteezySearch` (fixtures) | `VecteezySearch` (HTML parse + size enrichment) |
+| Downloads | `MockDownloader` (`.mp4.mock`) | `VecteezyDownloader` (fresh HTTP session, free tiers) |
+| Media info / frames | `MockMediaAnalyzer` | Still mock (ffprobe next) |
+| Settings | JSON under `data/` | Same |
 | Browser preview | stdlib `webbrowser` | Same |
 
-Default `mock_mode=true` in settings. Turning it off currently wires the stubs (not live network).
+Toggle mode in the GUI or `PUT /api/settings` with `"mock_mode": false`. Live mode skips Pro-locked assets and only offers free sizes meeting **Min res**.

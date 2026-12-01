@@ -8,8 +8,9 @@ from broll_downloader.adapters.json_settings_store import JsonSettingsStore
 from broll_downloader.adapters.mock_downloader import MockDownloader
 from broll_downloader.adapters.mock_media_analyzer import MockMediaAnalyzer
 from broll_downloader.adapters.mock_vecteezy_search import MockVecteezySearch
-from broll_downloader.adapters.stub_downloader import StubDownloader
-from broll_downloader.adapters.stub_vecteezy_search import StubVecteezySearch
+from broll_downloader.adapters.mode_switch import ModeAwareDownloader, ModeAwareSearch
+from broll_downloader.adapters.vecteezy_downloader import VecteezyDownloader
+from broll_downloader.adapters.vecteezy_search import VecteezySearch
 from broll_downloader.adapters.webbrowser_opener import WebBrowserOpener
 from broll_downloader.application.use_cases import BrollService
 
@@ -31,18 +32,20 @@ def build_service(
     store = JsonSettingsStore(settings_path or DEFAULT_SETTINGS_PATH)
     settings = store.load()
 
-    use_mock = settings.mock_mode if mock_mode is None else mock_mode
-    if use_mock != settings.mock_mode:
-        settings.mock_mode = use_mock
+    if mock_mode is not None and mock_mode != settings.mock_mode:
+        settings.mock_mode = mock_mode
         store.save(settings)
 
-    if use_mock:
-        search = MockVecteezySearch(fixtures_path or DEFAULT_FIXTURES)
-        downloader = MockDownloader()
-    else:
-        search = StubVecteezySearch()
-        downloader = StubDownloader()
-
+    search = ModeAwareSearch(
+        store,
+        mock=MockVecteezySearch(fixtures_path or DEFAULT_FIXTURES),
+        live=VecteezySearch(),
+    )
+    downloader = ModeAwareDownloader(
+        store,
+        mock=MockDownloader(),
+        live_factory=lambda height: VecteezyDownloader(min_height=height),
+    )
     media = MockMediaAnalyzer()
     browser = WebBrowserOpener()
     return BrollService(

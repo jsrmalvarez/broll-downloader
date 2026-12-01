@@ -4,12 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>B-roll</title>
-  <link rel="stylesheet" href="/static/style.css?v=7" />
+  <link rel="stylesheet" href="/static/style.css?v=9" />
 </head>
 <body>
   <header>
     <h1>B-roll</h1>
-    <span id="mode-badge" class="badge">mock</span>
+    <span id="mode-badge" class="badge">…</span>
+    <label class="mode-label">Mode
+      <select id="mode-select">
+        <option value="mock">mock</option>
+        <option value="live">live</option>
+      </select>
+    </label>
   </header>
 
   <section class="settings" id="settings">
@@ -61,6 +67,6 @@
     <button id="unmark-all" type="button" class="secondary">Unmark all</button>
   </footer>
 
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 </html>

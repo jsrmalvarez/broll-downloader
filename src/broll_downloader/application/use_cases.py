@@ -19,7 +19,7 @@ from broll_downloader.domain.models import (
 from broll_downloader.ports.browser import BrowserOpener
 from broll_downloader.ports.download import VideoDownloader
 from broll_downloader.ports.media import MediaAnalyzer
-from broll_downloader.ports.search import VideoSearchPort
+from broll_downloader.ports.search import SearchProgress, VideoSearchPort
 from broll_downloader.ports.settings import SettingsStore
 
 SleepFn = Callable[[float], None]
@@ -80,15 +80,41 @@ class BrollService:
 
     # --- search / mark ---
 
-    def search_videos(self, text: str, platform: str = "vecteezy") -> List[Video]:
+    def search_videos(
+        self,
+        text: str,
+        platform: str = "vecteezy",
+        on_progress: SearchProgress | None = None,
+    ) -> List[Video]:
         settings = self.get_settings()
+
+        def emit(event: dict) -> None:
+            if on_progress is not None:
+                on_progress(event)
+
+        emit(
+            {
+                "event": "start",
+                "query": text,
+                "mode": "mock" if settings.mock_mode else "live",
+                "min_resolution": settings.min_resolution.label(),
+            }
+        )
         query = SearchQuery(text=text, platform=platform)
-        results = list(self._search.search(query))
+        results = list(self._search.search(query, on_progress=on_progress))
+        emit(
+            {
+                "event": "filtering",
+                "candidates": len(results),
+                "min_resolution": settings.min_resolution.label(),
+            }
+        )
         filtered = [
             v for v in results if v.meets_min_resolution(settings.min_resolution)
         ]
         for video in filtered:
             self._catalog[video.id] = video
+        emit({"event": "done", "count": len(filtered)})
         return filtered
 
     def mark_for_download(self, video_id: str) -> Video:

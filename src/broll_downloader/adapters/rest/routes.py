@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import queue
+import threading
 from typing import Iterator
 
 from fastapi import APIRouter, HTTPException, Request
@@ -48,6 +50,48 @@ def create_router() -> APIRouter:
     def search(body: SearchRequest, request: Request) -> list[VideoOut]:
         videos = service(request).search_videos(body.query, body.platform)
         return [_video_out(v) for v in videos]
+
+    @router.post("/search/stream")
+    def search_stream(body: SearchRequest, request: Request) -> StreamingResponse:
+        """NDJSON progress for search (listing → enrich → filter → results)."""
+        svc = service(request)
+        events: queue.Queue[dict | None] = queue.Queue()
+
+        def on_progress(event: dict) -> None:
+            events.put(event)
+
+        def worker() -> None:
+            try:
+                videos = svc.search_videos(
+                    body.query, body.platform, on_progress=on_progress
+                )
+                events.put(
+                    {
+                        "event": "result",
+                        "videos": [_video_out(v).model_dump() for v in videos],
+                    }
+                )
+            except Exception as exc:  # noqa: BLE001
+                events.put({"event": "error", "message": str(exc)})
+            finally:
+                events.put(None)
+
+        def event_stream() -> Iterator[str]:
+            threading.Thread(target=worker, daemon=True).start()
+            while True:
+                item = events.get()
+                if item is None:
+                    break
+                yield json.dumps(item) + "\n"
+
+        return StreamingResponse(
+            event_stream(),
+            media_type="application/x-ndjson",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+        )
 
     @router.post("/mark", response_model=VideoOut)
     def mark(body: MarkRequest, request: Request) -> VideoOut:

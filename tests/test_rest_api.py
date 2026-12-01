@@ -119,6 +119,23 @@ def test_download_one_and_skip(client: TestClient):
     assert again.json()["status"] == "skipped"
 
 
+def test_search_stream_reports_progress(client: TestClient):
+    res = client.post("/api/search/stream", json={"query": "loop cassette"})
+    assert res.status_code == 200
+    events = [
+        __import__("json").loads(line)
+        for line in res.text.splitlines()
+        if line.strip()
+    ]
+    kinds = [e["event"] for e in events]
+    assert kinds[0] == "start"
+    assert "listed" in kinds
+    assert "done" in kinds
+    assert kinds[-1] == "result"
+    assert isinstance(events[-1]["videos"], list)
+    assert events[-1]["videos"]
+
+
 def test_unmark_all_and_open_folder(client: TestClient):
     search = client.post("/api/search", json={"query": "loop cassette"})
     for video in search.json()[:2]:
